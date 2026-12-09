@@ -18,12 +18,12 @@ These readers are affected:
 - `dsh-subagent-dsh-sdk`: omitted `provider` and `model` config fields default to the OpenRouter route, so the child needs `OPENROUTER_API_KEY` in its `env`.
 - The `sdk-minimal` profile now mounts `@deepseek-ai/dsh-llm-pi-ai`.
 
-The DeepSeek routes stay mounted and keep reading `DEEPSEEK_API_KEY`.
+The DeepSeek routes are off in the shipped profiles; [DeepSeek plugins are off by default](../deepseek-plugins-disabled/guide.md) describes how to enable them again.
 
 ## Migration
 
 1. To keep using OpenRouter, set `OPENROUTER_API_KEY`. No other change is needed.
-2. To keep using DeepSeek, select it explicitly:
+2. To keep using DeepSeek, enable its route as [DeepSeek plugins are off by default](../deepseek-plugins-disabled/guide.md) describes, then select it explicitly:
    - In Web or Desktop, choose a DeepSeek model once; the saved selection persists.
    - In a profile patch, set `{ id: agent-default-model, config: { provider: deepseek-official, model: deepseek-flash } }`.
    - In the TypeScript SDK, pass `provider: 'deepseek-official'` and a DeepSeek `model`. In Python, pass `provider="deepseek-official"`, a DeepSeek `model`, and set `DEEPSEEK_API_KEY` through `env` or the environment instead of `api_key`.

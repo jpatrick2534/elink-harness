@@ -18,12 +18,12 @@ description: "默认提供方从 DeepSeek 改为 OpenRouter，没有已保存或
 - `dsh-subagent-dsh-sdk`：省略的 `provider` 与 `model` 配置字段默认使用 OpenRouter 路由，因此子进程的 `env` 中需要 `OPENROUTER_API_KEY`。
 - `sdk-minimal` profile 现在挂载 `@deepseek-ai/dsh-llm-pi-ai`。
 
-DeepSeek 路由仍然挂载，并继续读取 `DEEPSEEK_API_KEY`。
+发行 profile 已关闭 DeepSeek 路由；[DeepSeek 插件默认关闭](../deepseek-plugins-disabled/guide.zh.md)说明了如何重新启用。
 
 ## 迁移
 
 1. 要使用 OpenRouter，设置 `OPENROUTER_API_KEY` 即可，无需其他修改。
-2. 要继续使用 DeepSeek，请显式选择：
+2. 要继续使用 DeepSeek，请按[DeepSeek 插件默认关闭](../deepseek-plugins-disabled/guide.zh.md)所述启用其路由，再显式选择：
    - 在 Web 或 Desktop 中选择一次 DeepSeek 模型；已保存的选择会持续生效。
    - 在 profile patch 中设置 `{ id: agent-default-model, config: { provider: deepseek-official, model: deepseek-flash } }`。
    - 在 TypeScript SDK 中传入 `provider: 'deepseek-official'` 与 DeepSeek `model`。在 Python 中传入 `provider="deepseek-official"` 与 DeepSeek `model`，并通过 `env` 或环境变量设置 `DEEPSEEK_API_KEY`，不要使用 `api_key`。
