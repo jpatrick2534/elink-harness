@@ -46,9 +46,12 @@ describe.skipIf(!existsSync(dshBin))('sdk-minimal durability checkpoints', () =>
     const address = server.address()
     if (address === null || typeof address === 'string') throw new Error('model server has no TCP address')
     const patch = join(root, 'checkpoint.patch.yml')
+    // sdk-minimal ships only the OpenRouter route; this scenario serves a local DeepSeek Messages endpoint.
     await writeFile(patch, JSON.stringify([
-      { id: 'session-log-deepseek', config: { enabled: false } },
-      { insert: [{ id: 'checkpoint-failure', name: fixture }] },
+      { insert: [
+        { id: 'llm-deepseek', name: '@deepseek-ai/dsh-llm-deepseek-api-key', config: { apiKeyEnv: 'DEEPSEEK_API_KEY' } },
+        { id: 'checkpoint-failure', name: fixture },
+      ] },
       ...disabled ? [{ id: 'session-checkpoint-policy', disabled: true }] : [],
     ]))
     const harness = new DeepSeekHarness({

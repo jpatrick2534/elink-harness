@@ -27,7 +27,9 @@ def test_plan_example_reports_truncation_and_accepts_explicit_dismissal(
     workspace.mkdir()
     logs = tmp_path / "sessions"
     patch = tmp_path / "persistence.yml"
+    # The keyless model server speaks DeepSeek Messages; shipped profiles leave that route off.
     patch.write_text(
+        "- id: llm-deepseek\n  disabled: false\n"
         "- id: session-persistence-jsonl\n  config:\n    root: " + json.dumps(str(logs))
         + "\n    compression: none\n", encoding="utf-8",
     )

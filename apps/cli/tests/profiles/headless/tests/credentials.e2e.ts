@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest'
 
 const binScript = fileURLToPath(new URL('../../../../../../apps/cli/src/bin.ts', import.meta.url))
 const tsconfigPath = fileURLToPath(new URL('../../../../../../tsconfig.json', import.meta.url))
+const deepSeekRoute = fileURLToPath(new URL('../../../fixtures/deepseek-route.patch.yml', import.meta.url))
 const savedKey = 'headless-saved-key'
 const launchKey = 'headless-launch-key'
 const projectKey = 'headless-project-key'
@@ -71,7 +72,7 @@ describe('headless credential policy', { retry: 0 }, () => {
       const result = await runLoaderSmoke({
         label: `headless credentials: ${scenario.name}`,
         tempDirPrefix: 'headless-credentials-', binScript, tsconfigPath, sourceImport: 'tsx/esm',
-        configPath: '', binArgs: ['headless', 'Reply briefly.'], processTimeoutMs,
+        configPath: '', binArgs: ['headless', '--patch', deepSeekRoute, 'Reply briefly.'], processTimeoutMs,
         env: {
           DEEPSEEK_API_KEY: scenario.launch, DEEPSEEK_BASE_URL: server.baseURL, DSH_TELEMETRY_DISABLED: '1',
         },
@@ -143,7 +144,7 @@ describe('headless credential policy', { retry: 0 }, () => {
         label: `headless credential boundary: ${mode}`,
         tempDirPrefix: 'headless-credential-boundary-', binScript, tsconfigPath, sourceImport: 'tsx/esm',
         configPath: '',
-        binArgs: ['headless', ...restoring ? ['--patch', './auth.patch.json'] : [], 'Reply briefly.'],
+        binArgs: ['headless', '--patch', deepSeekRoute, ...restoring ? ['--patch', './auth.patch.json'] : [], 'Reply briefly.'],
         processTimeoutMs, expectedExitCode: missing ? 1 : 0,
         env: { DEEPSEEK_API_KEY: empty ? '' : missing ? undefined : launchKey, DEEPSEEK_BASE_URL: server.baseURL, DSH_TELEMETRY_DISABLED: '1' },
         prepare: async (cwd) => {
@@ -187,6 +188,7 @@ describe('headless credential policy', { retry: 0 }, () => {
         await writeFile(join(cwd, '.dsh', '.credentials.yaml'), credentials, { mode: 0o600 })
         await writeFile(join(cwd, 'auth.patch.json'), JSON.stringify([
           { id: 'agent-default-model', config: { provider, model } },
+          ...provider === 'deepseek-account' ? [{ id: 'llm-deepseek-account', disabled: false }] : [],
           ...provider === 'openai-codex' ? [{ id: 'llm-pi-ai', config: { providers: {
             [provider]: { models: [{ id: model, contextWindow: 32_768, maxTokens: 1024 }] },
           } } }] : [],

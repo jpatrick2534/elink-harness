@@ -275,7 +275,9 @@ def _runtime(
     logs = tmp_path / "sessions"
     patch = tmp_path / "commands.patch.yml"
     # Raw JSONL permits an independent read at the compaction durability boundary.
+    # The keyless model server speaks DeepSeek Messages; shipped profiles leave that route off.
     patch.write_text(
+        "- id: llm-deepseek\n  disabled: false\n"
         "- id: session-persistence-jsonl\n  config:\n    root: " + json.dumps(str(logs))
         + "\n    compression: none\n",
         encoding="utf-8",

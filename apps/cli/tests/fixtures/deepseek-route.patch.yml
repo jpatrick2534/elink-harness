@@ -1,0 +1,9 @@
+# Keyless tests drive a local DeepSeek Messages server, which the shipped
+# profiles neither mount nor select: the default provider is OpenRouter.
+- id: llm-deepseek
+  disabled: false
+
+- id: agent-default-model
+  config:
+    provider: deepseek-official
+    model: deepseek-flash

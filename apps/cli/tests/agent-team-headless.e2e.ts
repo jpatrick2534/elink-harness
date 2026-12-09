@@ -40,6 +40,11 @@ describe('dsh run with Agent Teams enabled', () => {
       await writeFile(join(profileDir, 'cordis.patch.yml'), [
         '- id: llm-deepseek',
         '  disabled: true',
+        // The fixture adapter serves the DeepSeek route; the shipped default provider is OpenRouter.
+        '- id: agent-default-model',
+        '  config:',
+        '    provider: deepseek-official',
+        '    model: deepseek-flash',
         '- id: session-persistence-jsonl',
         '  config:',
         `    root: '${sessions}'`,

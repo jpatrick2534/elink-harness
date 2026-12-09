@@ -57,6 +57,7 @@ async function fixture(test: TestContext) {
     const patch = join(cwd, 'observer.patch.yml')
     await writeFile(patch, JSON.stringify([
       { id: 'session-title-llm', disabled: true },
+      { id: 'llm-deepseek', disabled: false },
       { insert: [{ id: 'tool-parity-observer', name: observer,
         config: { output, cwd, ...(side === 'desktop' ? { preset: mode } : {}) } }] },
       ...mutations,

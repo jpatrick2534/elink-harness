@@ -10,6 +10,8 @@ import { z } from 'zod'
 import { profileEnvironment } from './fixtures/profile-environment.ts'
 import { messagesResponse } from './fixtures/messages-response.ts'
 
+const deepSeekRoute = fileURLToPath(new URL('../../fixtures/deepseek-route.patch.yml', import.meta.url))
+
 it.for(['standard', 'ptc'] as const)('keeps %s plugin changes pending until the SDK runtime restarts', async (mode, test) => {
   const root = await mkdtemp(join(tmpdir(), 'sdk-plugin-manager-'))
   const requests: Record<string, unknown>[] = []
@@ -69,7 +71,7 @@ it.for(['standard', 'ptc'] as const)('keeps %s plugin changes pending until the 
   const env = profileEnvironment(root, `http://127.0.0.1:${address.port}`)
   const options = {
     cwd: root, processCwd: root, dshHome: join(root, 'home'), env, provider: 'deepseek-official', model: 'deepseek-v4-pro',
-    patches: mode === 'ptc' ? [fileURLToPath(new URL('../../../config/examples/ptc.yml', import.meta.url))] : [],
+    patches: mode === 'ptc' ? [deepSeekRoute, fileURLToPath(new URL('../../../config/examples/ptc.yml', import.meta.url))] : [deepSeekRoute],
   }
   async function run(restarted: boolean): Promise<void> {
     const harness = new DeepSeekHarness(options)
@@ -138,7 +140,7 @@ it.for(['unavailable', 'approved', 'missing-pnpm'] as const)('reports the %s plu
     for (const key of Object.keys(env)) if (key.toLowerCase() === 'path') Reflect.deleteProperty(env, key)
     env.PATH = root
   }
-  const harness = new DeepSeekHarness({ cwd: root, processCwd: root, dshHome: join(root, 'home'),
+  const harness = new DeepSeekHarness({ cwd: root, processCwd: root, dshHome: join(root, 'home'), patches: [deepSeekRoute],
     env, provider: 'deepseek-official', model: 'deepseek-v4-pro', approvalRequests: scenario === 'approved' })
   let approvals = 0
   const abort = (): void => { void harness.close() }

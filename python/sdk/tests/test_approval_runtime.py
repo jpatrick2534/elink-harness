@@ -26,7 +26,9 @@ def test_python_approval_controls_runtime_operation(tmp_path: Path, outcome: str
     fixture = repo / "packages/sdk/server/tests/fixtures/approval.mjs"
     marker = tmp_path / "approved.txt"
     patch = tmp_path / "approval.patch.yml"
-    patch.write_text("- insert:\n    - id: approval-fixture\n      name: " + json.dumps(str(fixture))
+    # The DeepSeek route this test initializes is off in shipped profiles.
+    patch.write_text("- id: llm-deepseek\n  disabled: false\n"
+                     "- insert:\n    - id: approval-fixture\n      name: " + json.dumps(str(fixture))
                      + "\n      config:\n        stopAfterApproval: true\n        path: " + json.dumps(str(marker)) + "\n")
     # The client closes inside the executor lifetime, unblocking a reader even
     # when a regression prevents the expected request from arriving.

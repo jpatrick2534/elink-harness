@@ -9,6 +9,8 @@ import { clearAmbientProxyEnv } from '../../../../../scripts/test-proxy-environm
 import { expect, it, onTestFinished } from 'vitest'
 import { messagesResponse } from './fixtures/messages-response.ts'
 
+const deepSeekRoute = fileURLToPath(new URL('../../fixtures/deepseek-route.patch.yml', import.meta.url))
+
 it.each([
   { mode: 'native', cancel: false }, { mode: 'ptc', cancel: false }, { mode: 'native', cancel: true },
 ])('handles a built-in question through $mode (cancel: $cancel)', async ({ mode, cancel }) => {
@@ -55,7 +57,7 @@ it.each([
   const entered = Promise.withResolvers<AbortSignal>()
   const harness = state.harness = new DeepSeekHarness({
     cwd: root, dshHome: join(root, '.dsh'), env, provider: 'deepseek-official', model: 'deepseek-v4-pro', maxTokens: 1234, initializeTimeoutMs: 30_000,
-    patches: mode === 'ptc' ? [fileURLToPath(new URL('../../../config/examples/ptc.yml', import.meta.url))] : [],
+    patches: mode === 'ptc' ? [deepSeekRoute, fileURLToPath(new URL('../../../config/examples/ptc.yml', import.meta.url))] : [deepSeekRoute],
     onUserQuestion: async (request, { signal }) => {
       expect(signal.aborted).toBe(false)
       seen.push(request)

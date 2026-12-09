@@ -13,6 +13,7 @@ import { workspaceDependencyPaths, type PrimaryRuntimeManifest } from '@deepseek
 import { messagesResponse } from './fixtures/messages-response.ts'
 
 const repoRoot = fileURLToPath(new URL('../../../../../', import.meta.url))
+const deepSeekRoute = fileURLToPath(new URL('../../fixtures/deepseek-route.patch.yml', import.meta.url))
 const launch = resolveExampleLaunch({
   srcBin: fileURLToPath(new URL('../../../src/bin.ts', import.meta.url)),
   mode: 'lib',
@@ -106,6 +107,7 @@ describe('Python SDK dsh profile keyless smoke', () => {
       ...launch.args,
       '--profile',
       'sdk',
+      '--patch', deepSeekRoute,
       ...(editorEnabled ? ['--patch', editorPatch] : []),
       ...(patchEnabled ? ['--patch', fsPatch] : []),
       ...(ptc ? ['--patch', join(repoRoot, 'apps/cli/config/examples/ptc.yml')] : []),
@@ -277,12 +279,15 @@ describe('Python SDK dsh profile keyless smoke', () => {
       expect(yaml).toBeDefined()
       await writeFile(editorPatch, yaml!)
     }
-    if (offloadEnabled) await writeFile(editorPatch, [
-      '- id: llm-deepseek',
-      '  config:',
-      '    apiKeyEnv: DEEPSEEK_API_KEY',
-      '    maxRequestFilesBytes: 1',
-      '    imageOffloadByteQuantum: 1',
+    // sdk-minimal carries only the OpenRouter route; the mock speaks DeepSeek Messages.
+    const routePatch = join(root, 'deepseek-route.patch.yml')
+    await writeFile(routePatch, [
+      '- insert:',
+      '    - id: llm-deepseek',
+      "      name: '@deepseek-ai/dsh-llm-deepseek-api-key'",
+      '      config:',
+      '        apiKeyEnv: DEEPSEEK_API_KEY',
+      ...offloadEnabled ? ['        maxRequestFilesBytes: 1', '        imageOffloadByteQuantum: 1'] : [],
       '',
     ].join('\n'))
     const editorFile = join(root, 'editor.txt')
@@ -330,7 +335,8 @@ describe('Python SDK dsh profile keyless smoke', () => {
       ...launch.args,
       '--profile',
       'sdk-minimal',
-      ...(editorEnabled || optOut || offloadEnabled ? ['--patch', editorPatch] : []),
+      '--patch', routePatch,
+      ...(editorEnabled || optOut ? ['--patch', editorPatch] : []),
     ], {
       cwd: repoRoot,
       env: {
@@ -577,7 +583,7 @@ it.each(['unset', 'empty', 'full', 'python-only', 'python-only-patched', 'wrong-
   await writeFile(cliPatch, JSON.stringify(mode === 'python-only-patched' ? [{ id: 'skill-office', config: { assetRoot: patchedSkills } }] : []))
   const officeLaunch = resolveExampleLaunch({
     srcBin: fileURLToPath(new URL('../../../src/bin.ts', import.meta.url)), mode: 'lib',
-    configArgs: ['--profile', 'sdk', '--patch', cliPatch],
+    configArgs: ['--profile', 'sdk', '--patch', deepSeekRoute, '--patch', cliPatch],
     env: { DSH_HOME: home, DSH_PRIMARY_RUNTIME: mode === 'unset' ? undefined : mode === 'empty' ? '' : source + '/',
       DSH_PERMISSION_MODE: 'danger-full-access', DSH_TELEMETRY_DISABLED: '1',
       DEEPSEEK_API_KEY: 'local-fixture', DEEPSEEK_BASE_URL: `http://127.0.0.1:${address.port}` },
