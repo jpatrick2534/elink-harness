@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { PLATFORM_MODULES } from '@deepseek-ai/dsh-client-web/src/platform.ts'
 import { afterAll, describe, expect, it, onTestFinished } from 'vitest'
 import { MODULES_PACKAGE } from '../src/assembly/modules.ts'
-import { WEB_PROFILE_BUNDLES, bundleRoster, webApp } from '../src/assembly/bundle-roster.ts'
+import { WEB_PROFILE_BUNDLES, bundleRoster, webApp, webAppWith } from '../src/assembly/bundle-roster.ts'
 
 function profileScope(name: string) {
   const services: Record<string, object | undefined> = { profileContext: { name } }
@@ -37,6 +37,14 @@ describe('webApp (the real web profile)', () => {
     expect(names).not.toContain('@deepseek-ai/dsh-llm') // Host only
     expect(names).toContain('@deepseek-ai/dsh-client-ui-schedule')
     expect(names).not.toContain('@deepseek-ai/dsh-web-app') // Host runtime glue, its `/startup` row is a subpath
+  })
+
+  it('applies overlays after the bundles, restoring a row the profile ships disabled in its composed position', () => {
+    const account = '@deepseek-ai/dsh-client-ui-settings-account'
+    expect(webApp.rows.map(row => row.name)).not.toContain(account)
+    const names = webAppWith([{ id: 'ui-settings-account', disabled: false }]).rows.map(row => row.name)
+    expect(names.filter(name => name !== account)).toEqual(webApp.rows.map(row => row.name))
+    expect(names).toContain(account)
   })
 })
 

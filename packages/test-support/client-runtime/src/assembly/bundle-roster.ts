@@ -44,6 +44,7 @@ interface BundleLayer {
  * @param bundles - bundle package names in application order.
  * @param anchor - file whose package resolution locates the bundles; default this package.
  * @param disabledContext - optional Loader evaluation scope for trusted `disabled` expressions.
+ * @param overlays - patch rows applied after every bundle, as `--patch` overlays apply.
  * @returns the roster in composition order, one row per package.
  * @throws {Error} when a bundle, its patch file, or an enabled row's package does not resolve, when the patch list
  * is not a list or does not apply as written, or when a browser row has an unevaluated `disabled` expression.
@@ -52,9 +53,11 @@ export function bundleRoster(
   bundles: readonly string[],
   anchor: string = fileURLToPath(import.meta.url),
   disabledContext?: object,
+  overlays: readonly PatchOptions[] = [],
 ): ClientRoster {
   const layers = bundles.map(name => readLayer(name, anchor))
-  const entries = applyEntryPatches([], layers.flatMap(layer => layer.patches), (message: string, ...args: unknown[]) => {
+  const patches = [...layers.flatMap(layer => layer.patches), ...overlays]
+  const entries = applyEntryPatches([], patches, (message: string, ...args: unknown[]) => {
     throw new Error(`client-test-runtime: bundle patch ${describe(message, args)}`)
   }).data
   const anchors = layers.map(layer => layer.manifestPath)
@@ -160,7 +163,15 @@ function describe(message: string, args: readonly unknown[]): string {
 
 const webProfileServices: Readonly<Record<string, object | undefined>> = { profileContext: { name: 'web' } }
 
+/**
+ * The `web` profile's browser roster with `overlays` applied after its bundles, composed with its profile name and no
+ * business Host services.
+ * @param overlays - patch rows applied last, such as `{ id, disabled: false }` for a row the profile ships disabled.
+ * @returns the roster in composition order.
+ */
+export function webAppWith(overlays: readonly PatchOptions[]): ClientRoster {
+  return bundleRoster(WEB_PROFILE_BUNDLES, undefined, { get: (name: string) => webProfileServices[name] }, overlays)
+}
+
 /** The `web` profile's browser roster, composed with its profile name and no business Host services. */
-export const webApp: ClientRoster = bundleRoster(WEB_PROFILE_BUNDLES, undefined, {
-  get: (name: string) => webProfileServices[name],
-})
+export const webApp: ClientRoster = webAppWith([])
