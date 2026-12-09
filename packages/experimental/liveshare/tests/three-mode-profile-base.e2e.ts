@@ -97,6 +97,11 @@ describe('three-mode acceptance: real-profile base', () => {
       await writeFile(join(profileDir, 'cordis.patch.yml'), [
         '- id: llm-deepseek',
         '  disabled: true',
+        // The fixture serves the deepseek-official route; the shipped default selects OpenRouter.
+        '- id: agent-default-model',
+        '  config:',
+        '    provider: deepseek-official',
+        '    model: deepseek-flash',
         '- id: session-persistence-jsonl',
         '  config:',
         `    root: '${sessions}'`,

@@ -191,7 +191,7 @@ export const name = 'base-fixture-llm'
 /** LLM registry dependency. */
 export const inject = ['llm']
 
-/** Register the keyless adapter on the shipped default provider route. */
+/** Register the keyless adapter on the deepseek-official route the acceptance profiles select. */
 export function apply(ctx) {
   // Loaded marker: proves the loader activated this plugin, independently of any model call.
   if (process.env.BASE_LLM_LOADED) {
