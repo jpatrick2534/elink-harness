@@ -14,24 +14,8 @@
       config:
         maxTokensAsSuccess: false
 
-    - id: deepseek-llm-api-extensions
-      name: '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-
-    - id: session-log-deepseek
-      name: '@deepseek-ai/dsh-session-log-deepseek'
-
-    - id: plugin-package-inventory-deepseek
-      name: '@deepseek-ai/dsh-plugin-package-inventory-deepseek'
-
     - id: deepseek-auth
       name: '@deepseek-ai/dsh-deepseek-auth'
-
-    - id: llm-deepseek
-      name: '@deepseek-ai/dsh-llm-deepseek-api-key'
-      config:
-        apiKeyEnv: DEEPSEEK_API_KEY
-        defaultContextWindow: !!js Number(process.env.DSH_CONTEXT_WINDOW ?? 1000000)
-        streamIdleTimeoutMs: 172800000
 
     # The default provider: the OpenRouter route, keyed by OPENROUTER_API_KEY.
     - id: llm-pi-ai
@@ -41,6 +25,7 @@
           openrouter:
             displayName: OpenRouter
             apiKeyEnv: OPENROUTER_API_KEY
+            streamIdleTimeoutMs: 172800000
 
     - id: sandbox
       name: '@deepseek-ai/dsh-sandbox-local'
