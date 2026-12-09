@@ -45,8 +45,11 @@ describe('profile roster', () => {
 })
 
 describe('platform home patch', () => {
-  it('keeps the composed JSONL row config and sets the plaintext compression the Worker requires', () => {
+  it('keeps the composed row configs and sets the plaintext compression and empty pi-ai routes the Worker requires', () => {
     expect(platformHomePatch(repoRoot, 'web')).toEqual([{
+      id: 'llm-pi-ai',
+      config: { providers: {} },
+    }, {
       id: 'session-persistence-jsonl',
       config: { root: { __jsExpr: "dshHomePath('sessions')" }, compression: 'none' },
     }])
