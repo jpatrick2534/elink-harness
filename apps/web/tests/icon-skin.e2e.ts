@@ -7,11 +7,12 @@ import { expect, it, onTestFailed, onTestFinished } from 'vitest'
 import { launchWebScaffold } from './scaffold.ts'
 import { connectFreshWorkspace, newEnglishPage, saveFailureShot } from './support.ts'
 
+const DEEPSEEK_ACCOUNT = fileURLToPath(new URL('./fixtures/deepseek-account.patch.yml', import.meta.url))
 const FIXTURE = fileURLToPath(new URL('./fixtures/plugins/fixture-icon-skin', import.meta.url))
 const ICON = 'svg[data-icon="dsw-icon-search-outline-regular"]'
 
 it.each(['light', 'dark'] as const)('renders a 16px permission trigger and 14px menu icons with fixed 1px strokes in %s mode', async (colorScheme) => {
-  const scaffold = await launchWebScaffold()
+  const scaffold = await launchWebScaffold({ extraOverlayPath: DEEPSEEK_ACCOUNT })
   onTestFinished(() => scaffold.close())
   const browser = await chromium.launch()
   onTestFinished(() => browser.close())

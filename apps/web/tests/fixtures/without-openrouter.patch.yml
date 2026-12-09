@@ -1,0 +1,3 @@
+# Models-page scenarios that start from an empty provider list remove the shipped OpenRouter route.
+- id: llm-pi-ai
+  config: {}

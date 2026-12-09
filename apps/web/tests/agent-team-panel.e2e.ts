@@ -231,6 +231,13 @@ describe('web e2e: agent teamwork panel', () => {
         await page.keyboard.press('Escape')
         const summary = menu.getByRole('menuitem', { name: 'Agent teamwork Off', exact: true })
         await summary.waitFor()
+        // A narrow resize collapses the sidebar with a transition; measure the anchored menu after it finishes.
+        await page.locator('[data-sidebar-collapsed="true"]').waitFor({ state: size.width <= 800 ? 'attached' : 'detached' })
+        await page.evaluate(async () => {
+          await Promise.all(document.getAnimations()
+            .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
+            .map(animation => animation.finished.catch(() => undefined)))
+        })
         const rootBounds = await menu.evaluate((element) => {
           const { width, left, right } = element.getBoundingClientRect()
           return { width, left, right }
@@ -325,7 +332,7 @@ describe('web e2e: agent teamwork panel', () => {
       await closeModelMenu(page)
       await expect.poll(() => scaffold.ctx.agentTeams.isEnabled(agent)).toBe(enabled)
       await expect.poll(() => input.textContent()).toBe('')
-      await page.getByRole('button', { name: 'Account menu', exact: true }).focus()
+      await page.getByRole('button', { name: 'Settings', exact: true }).focus()
       await input.click()
       await page.keyboard.insertText('asdas')
       await expect.poll(() => input.textContent()).toBe('asdas')
@@ -637,7 +644,7 @@ describe('web e2e: agent teamwork panel', () => {
       expect(await trigger.evaluate(element => element === document.activeElement)).toBe(true)
       await page.keyboard.press('Enter')
       await panel.waitFor()
-      const outside = page.getByRole('button', { name: 'Account menu', exact: true })
+      const outside = page.getByRole('button', { name: 'Settings', exact: true })
       await outside.focus()
       expect(await panel.count()).toBe(1)
       await page.keyboard.press('Escape')

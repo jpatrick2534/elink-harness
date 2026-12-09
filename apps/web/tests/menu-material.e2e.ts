@@ -7,6 +7,7 @@ import sharp from 'sharp'
 import { expect, it, onTestFinished } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, seedSession, webSnapshotMode } from './scaffold.ts'
 
+const DEEPSEEK_ACCOUNT = fileURLToPath(new URL('./fixtures/deepseek-account.patch.yml', import.meta.url))
 const expected = fileURLToPath(new URL('./expected/menu-material', import.meta.url))
 const seed = new URL('../../../snapshots/web/seeded-history/session.v3.jsonl', import.meta.url)
 
@@ -57,7 +58,7 @@ async function material(menu: Locator) {
 }
 
 it('shares menu transparency and blur across palettes and follows native menu bounds', async () => {
-  const scaffold = await launchWebScaffold({})
+  const scaffold = await launchWebScaffold({ extraOverlayPath: DEEPSEEK_ACCOUNT })
   onTestFinished(() => scaffold.close())
   await seedSession(scaffold, await readFile(seed, 'utf8'), 'menu-material-session')
   const browser = await chromium.launch()

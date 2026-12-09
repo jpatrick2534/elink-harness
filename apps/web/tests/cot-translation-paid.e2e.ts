@@ -19,6 +19,7 @@ import {
   connectFreshWorkspaceZh, expandOwningTurnProcess, PLUGIN_TOGGLE_SETTLE_MS, saveFailureShot, ZH_BROWSER_LOCALE,
 } from './support.ts'
 
+const DEEPSEEK_ACCOUNT = fileURLToPath(new URL('./fixtures/deepseek-account.patch.yml', import.meta.url))
 const BUNDLE_NAME = '@deepseek-ai/dsh-experimental-cot-translation-bundle'
 const BUNDLE = fileURLToPath(new URL('../../../packages/experimental/cot-translation-bundle', import.meta.url))
 const { version: bundleVersion } = JSON.parse(await readFile(join(BUNDLE, 'package.json'), 'utf8')) as { version: string }
@@ -136,7 +137,7 @@ it.skipIf(MODE === 'record')('reuses saved native Account Flash translations acr
     { id: 'translator', config: { bingEndpoint: `${origin}/unexpected-free`, googleEndpoint: `${origin}/unexpected-free`,
       deepseekTimeoutMs: 120_000 } },
   ]))
-  const scaffold = await launchWebScaffold({ profile: { packages: [{ dir: BUNDLE }] }, extraOverlayPath: overlay,
+  const scaffold = await launchWebScaffold({ profile: { packages: [{ dir: BUNDLE }] }, extraOverlayPath: [DEEPSEEK_ACCOUNT, overlay],
     replayFixture: FIXTURE, compareReplaySession: false })
   resources.scaffold = scaffold
   const account = scaffold.ctx.get('deepseekAccount')

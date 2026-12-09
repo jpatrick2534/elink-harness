@@ -14,8 +14,9 @@ import {
   assertFixtureInventory, compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode,
   type WebScaffold,
 } from './scaffold.ts'
-import { openSettings, saveFailureShot } from './support.ts'
+import { openSettingsFromAccountMenu, saveFailureShot } from './support.ts'
 
+const DEEPSEEK_ACCOUNT = fileURLToPath(new URL('./fixtures/deepseek-account.patch.yml', import.meta.url))
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/bonus-notice', import.meta.url))
 const OVERLAY_TEMPLATE = fileURLToPath(new URL('./fixtures/bonus-notice/cordis.patch.yml', import.meta.url))
 const MODE = webSnapshotMode()
@@ -314,7 +315,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
       { mode: 0o600 })
     const overlay = join(root, 'bonus-notice.overlay.yml')
     await writeFile(overlay, (await readFile(OVERLAY_TEMPLATE, 'utf8')).replaceAll('{{origin}}', platform.origin))
-    scaffold = await launchWebScaffold({ harnessHome: home, extraOverlayPath: overlay })
+    scaffold = await launchWebScaffold({ harnessHome: home, extraOverlayPath: [DEEPSEEK_ACCOUNT, overlay] })
     // Resolve the signed-in identity before opening the renderer. First profile discovery
     // emits another account frame, which would supersede the held startup bonus read.
     expect(await scaffold.ctx.deepseekAccount.getProfile({
@@ -392,7 +393,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     // Hold the panel's notice read so the test observes its in-flight state instead of
     // racing a fast local response.
     platform.holdNextGet()
-    await openSettings(page, 'zh')
+    await openSettingsFromAccountMenu(page, 'zh')
     const settings = page.getByRole('dialog', { name: '设置', exact: true })
     await settings.waitFor()
     await expect.poll(() => platform.gets.length, { timeout: 30_000 }).toBe(getsBefore + 1)
@@ -453,7 +454,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     // The next entry refreshes once more; switching sections inside one open is not an entry.
     const reopenGetsBefore = platform.gets.length
     const reopenSummariesBefore = platform.summaries.length
-    await openSettings(page, 'zh')
+    await openSettingsFromAccountMenu(page, 'zh')
     const reopened = page.getByRole('dialog', { name: '设置', exact: true })
     await reopened.waitFor()
     await expect.poll(() => platform.gets.length, { timeout: 30_000 }).toBe(reopenGetsBefore + 1)
@@ -489,7 +490,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     const zhTopUp = '已赠送您 11.00 元 DSH 体验赠金。'
     const topUpGetsBefore = platform.gets.length
     const topUpSummariesBefore = platform.summaries.length
-    await openSettings(page, 'zh')
+    await openSettingsFromAccountMenu(page, 'zh')
     const topUpSettings = page.getByRole('dialog', { name: '设置', exact: true })
     await topUpSettings.waitFor()
     await expect.poll(() => platform.gets.length, { timeout: 30_000 }).toBe(topUpGetsBefore + 1)
@@ -539,7 +540,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     const zhFailedEvent = '已赠送您 6.00 元 DSH 体验赠金。'
     platform.grant(ORDER_FAILED_EVENT, '6.00')
     platform.failNextAcks(ORDER_FAILED_EVENT, 1)
-    await openSettings(page, 'zh')
+    await openSettingsFromAccountMenu(page, 'zh')
     const failedEventDialog = page.getByRole('dialog', { name: '设置', exact: true })
     await failedEventDialog.waitFor()
     observations.push(`event-failed.notice=${await shownNotice(page, zhFailedEvent)}`)
@@ -565,7 +566,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     platform.setKeepUnnotified(true)
     platform.grant(ORDER_REPEAT, '7.00')
     const repeatAttempts = (): AckRecord[] => platform.acks.filter(item => item.orderId === ORDER_REPEAT)
-    await openSettings(page, 'zh')
+    await openSettingsFromAccountMenu(page, 'zh')
     const repeatDialog = page.getByRole('dialog', { name: '设置', exact: true })
     await repeatDialog.waitFor()
     observations.push(`repeat.first=${await shownNotice(page, zhRepeat)}`)
@@ -595,7 +596,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     const failedGetsBefore = platform.gets.length
     const failedSummariesBefore = platform.summaries.length
     const failedUsagesBefore = (await platformCalls(page)).filter(call => call === 'open:usage').length
-    await openSettings(page, 'zh')
+    await openSettingsFromAccountMenu(page, 'zh')
     const failedSettings = page.getByRole('dialog', { name: '设置', exact: true })
     await failedSettings.waitFor()
     const failedLinks = failedSettings.getByRole('link', { name: '前往开放平台查看', exact: true })
@@ -803,7 +804,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     const firstNode = await refreshCards.first().elementHandle()
     platform.grant('b3333333-3333-4333-8333-333333333333', '33.00')
     platform.grant('b2222222-2222-4222-8222-222222222222', '32.00')
-    await openSettings(refreshPage, 'zh')
+    await openSettingsFromAccountMenu(refreshPage, 'zh')
     await expect.poll(() => refreshCards.count()).toBe(3)
     expect(await cardText(refreshCards.first())).toContain('31.00')
     expect(await refreshCards.first().evaluate((element, previous) => element === previous, firstNode)).toBe(true)
@@ -895,7 +896,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     expect(platform.gets.length).toBe(pollReads + 1)
     expect(platform.acks.length).toBe(pollAcks)
     expect(await pollCards.first().evaluate((element, previous) => element === previous, retainedNode)).toBe(true)
-    await openSettings(pollPage, 'en')
+    await openSettingsFromAccountMenu(pollPage, 'en')
     await expect.poll(() => platform.gets.length).toBe(pollReads + 2)
     expect(await pollCards.count()).toBe(2)
     observations.push('poll.arrival cards=2 list-reads=1 duplicate-acks=0 same-node=true settings-immediate-read=true')

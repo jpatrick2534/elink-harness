@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished
 import { compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { saveFailureShot } from './support.ts'
 
+const DEEPSEEK_ACCOUNT = fileURLToPath(new URL('./fixtures/deepseek-account.patch.yml', import.meta.url))
 const OVERLAY_TEMPLATE = fileURLToPath(new URL('./fixtures/account-login/cordis.patch.yml', import.meta.url))
 const MODE = webSnapshotMode()
 const TOKEN = 'dsh_web_login_test'
@@ -111,7 +112,7 @@ describe.skipIf(MODE === 'record')('web e2e: DeepSeek account sign-in in a plain
     root = await mkdtemp(join(tmpdir(), 'dsh-web-account-login-'))
     const overlay = join(root, 'account-login.overlay.yml')
     await writeFile(overlay, (await readFile(OVERLAY_TEMPLATE, 'utf8')).replaceAll('{{origin}}', platform.origin))
-    scaffold = await launchWebScaffold({ extraOverlayPath: overlay })
+    scaffold = await launchWebScaffold({ extraOverlayPath: [DEEPSEEK_ACCOUNT, overlay] })
     browser = await chromium.launch()
   })
 

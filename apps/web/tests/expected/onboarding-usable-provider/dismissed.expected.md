@@ -14,6 +14,10 @@
       - text: DeepSeek
       - img "API 密钥缺失"
       - button "编辑 DeepSeek (deepseek-official)": 编辑
+    - listitem:
+      - text: OpenRouter
+      - img "API 密钥缺失"
+      - button "编辑 OpenRouter (openrouter)": 编辑
   - tablist "添加方式":
     - tab "第三方模型提供商" [selected]
     - tab "自定义模型 API"
@@ -48,7 +52,6 @@
       - option "openai-codex"
       - option "opencode"
       - option "opencode-go"
-      - option "openrouter"
       - option "qwen-token-plan"
       - option "qwen-token-plan-cn"
       - option "qwen-token-plan-individual"

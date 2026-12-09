@@ -8,8 +8,9 @@ import type {} from '@deepseek-ai/dsh-deepseek-account'
 import {
   captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode,
 } from './scaffold.ts'
-import { openSettings, ZH_BROWSER_LOCALE } from './support.ts'
+import { openSettings, openSettingsFromAccountMenu, ZH_BROWSER_LOCALE } from './support.ts'
 
+const DEEPSEEK_ACCOUNT = fileURLToPath(new URL('./fixtures/deepseek-account.patch.yml', import.meta.url))
 const EXPECTED = fileURLToPath(new URL('./expected/settings-appearance', import.meta.url))
 
 /** @param element - Rendered control or card. @returns Its visible geometry and material. */
@@ -127,7 +128,7 @@ it('uses 16px text for coarse-pointer font fields and preserves compact fine-poi
 })
 
 it('shares settings card materials and control sizes in both palettes', async () => {
-  const scaffold = await launchWebScaffold({})
+  const scaffold = await launchWebScaffold({ extraOverlayPath: DEEPSEEK_ACCOUNT })
   onTestFinished(() => scaffold.close())
   await scaffold.ctx.settings.mutate('ui-settings-account', [
     { op: 'set', path: ['step'], value: 'done' },
@@ -160,7 +161,7 @@ it('shares settings card materials and control sizes in both palettes', async ()
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, locale: ZH_BROWSER_LOCALE })
   await page.addInitScript(() => { Object.defineProperty(globalThis, 'dshDesktop', { value: { protocolVersion: 1 } }) })
   await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-  await openSettings(page, 'zh')
+  await openSettingsFromAccountMenu(page, 'zh')
   const dialog = page.getByRole('dialog', { name: '设置', exact: true })
 
   for (const [palette, label] of [['light', '浅色'], ['dark', '深色']] as const) {

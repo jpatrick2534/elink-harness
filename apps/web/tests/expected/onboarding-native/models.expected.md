@@ -19,4 +19,8 @@
       - group: 自定义设置
       - button "取消"
       - button "保存"
+    - listitem:
+      - text: OpenRouter
+      - img "API 密钥缺失"
+      - button "编辑 OpenRouter (openrouter)": 编辑
   - button "添加模型提供商"

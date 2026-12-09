@@ -1,0 +1,12 @@
+# The shipped profiles disable the DeepSeek account plugins; account scenarios restore them.
+- id: deepseek-account
+  disabled: false
+
+- id: llm-deepseek-account
+  disabled: false
+
+- id: ui-settings-account
+  disabled: false
+
+- id: ui-account-notifications
+  disabled: false
