@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, expect, onTestFinished, vi } from 'vitest'
 import { ok } from '@deepseek-ai/dsh-remote-mock'
 import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import { createClientTest, type TestClient, webApp } from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
+import { createClientTest, type TestClient, webAppWith } from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
 import type { AccountNotificationBatch, AccountNotificationId, AccountDetails, AccountView, SignInAttemptId } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { AccountSectionInjected } from '@deepseek-ai/dsh-client-ui-settings-account/client'
 import type { AccountNotificationsInjected } from '../src/client/AccountNotifications.tsx'
@@ -13,9 +13,11 @@ import { apply as notificationsApply, inject as notificationsInject } from '../s
 import type { AccountNotificationsConfig } from '../src/types.ts'
 import { notification } from './notification-fixture.ts'
 
-const it = createClientTest({ roster: webApp })
+/** The shipped profiles disable the account plugins; this spec boots the web profile with them enabled. */
+const roster = webAppWith([{ id: 'ui-settings-account', disabled: false }, { id: 'ui-account-notifications', disabled: false }])
+const it = createClientTest({ roster })
 /** The same composition with a one-second initial polling delay synced from the Host. */
-const itWithInterval = createClientTest({ roster: webApp, provide: {
+const itWithInterval = createClientTest({ roster, provide: {
   '@deepseek-ai/dsh-client-ui-account-notifications': { inject: notificationsInject, apply: (ctx: Context) => {
     notificationsApply(ctx, syncedConfig<AccountNotificationsConfig>({ notificationPollIntervalMs: 1_000 }))
   } },
