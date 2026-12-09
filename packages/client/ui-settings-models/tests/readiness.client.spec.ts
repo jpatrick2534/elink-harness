@@ -9,15 +9,15 @@ const missingCredential: CredentialInfo = { configured: false, writable: true }
 function row(overrides: Partial<ProviderRow> = {}): ProviderRow {
   return {
     entry: {
-      provider: 'deepseek-official',
-      displayName: 'DeepSeek',
-      settingsNs: 'llm-deepseek',
-      settingsPath: [],
+      provider: 'openrouter',
+      displayName: 'OpenRouter',
+      settingsNs: 'llm-pi-ai',
+      settingsPath: ['providers', 'openrouter'],
       active: true,
     },
     configured: true,
     removable: false,
-    apiKeyEnv: 'DEEPSEEK_API_KEY',
+    apiKeyEnv: 'OPENROUTER_API_KEY',
     credential: missingCredential,
     ...overrides,
   }
@@ -77,6 +77,12 @@ describe('onboardingReadiness', () => {
           ...row().entry,
           settingsNs: '',
         },
+      })],
+    }))).toEqual({ kind: 'adapter-absent' })
+    // The official DeepSeek route is not the default provider's row.
+    expect(onboardingReadiness(state({
+      rows: [row({
+        entry: { provider: 'deepseek-official', displayName: 'DeepSeek', settingsNs: 'llm-deepseek', settingsPath: [], active: true },
       })],
     }))).toEqual({ kind: 'adapter-absent' })
   })

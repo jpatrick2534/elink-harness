@@ -362,12 +362,27 @@ export type OnboardingReadiness =
   }
 
 /**
+ * The default provider's configurable row: OpenRouter through `llm-pi-ai`, the
+ * one route first-run setup offers a key field for.
+ * @param state - current shared Models join snapshot.
+ * @returns the joined row, or undefined when the composition declares none.
+ */
+export function onboardingRow(state: ModelsSettingsState): ProviderRow | undefined {
+  return state.rows.find(candidate =>
+    candidate.entry.provider === 'openrouter'
+    && candidate.entry.settingsNs === 'llm-pi-ai'
+    && candidate.entry.settingsPath.length === 2
+    && candidate.entry.settingsPath[0] === 'providers'
+    && candidate.entry.settingsPath[1] === 'openrouter')
+}
+
+/**
  * Project first-run readiness from the provider/settings/credential join used
  * by the Models page. The step exists to leave the user with a model to talk
- * to, so ANY usable provider ends it; only when none exists does the official
- * DeepSeek route — the one route the prompt can offer a key field for — decide
- * whether prompting can help. A missing official configurable-provider
- * declaration means the adapter is not repairable by navigating to Models.
+ * to, so ANY usable provider ends it; only when none exists does the
+ * {@link onboardingRow} decide whether prompting can help. A missing OpenRouter
+ * configurable-provider declaration means the adapter is not repairable by
+ * navigating to Models.
  * @param state - current shared Models join snapshot.
  * @returns the onboarding state without reading a parallel fact source.
  */
@@ -382,10 +397,7 @@ export function onboardingReadiness(state: ModelsSettingsState): OnboardingReadi
     }
   }
   if (state.rows.some(providerUsable)) return { kind: 'provider-ready' }
-  const row = state.rows.find(candidate =>
-    candidate.entry.provider === 'deepseek-official'
-    && candidate.entry.settingsNs === 'llm-deepseek'
-    && candidate.entry.settingsPath.length === 0)
+  const row = onboardingRow(state)
   if (row === undefined) return { kind: 'adapter-absent' }
   if (!row.entry.active) {
     return {
